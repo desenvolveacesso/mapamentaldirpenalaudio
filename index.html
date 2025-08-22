@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Jornada da Lei: Processo Legislativo e Hierarquia das Normas</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        /* Estilos CSS para a área do direito */
+        :root {
+            --cor-primaria: #003366; /* Azul Marinho */
+            --cor-secundaria: #333333; /* Cinza Chumbo */
+            --cor-fundo: #f4f4f9; /* Cinza claro */
+            --cor-texto: #333333; /* Cor do texto padrão */
+            --cor-destaque: #e6e6f2; /* Azul claro para fundo de seções */
+            --cor-acento: #007bff; /* Azul vibrante para destaque */
+            --cor-mapa-mental: #dff0f0; /* Fundo do mapa mental */
+            --cor-titulo-questao: #495057; /* Cor do título da questão */
+        }
+
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 1.1em;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background-color: var(--cor-fundo);
+            color: var(--cor-texto);
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 20px;
+            background: #ffffff;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+        }
+
+        header {
+            background-color: var(--cor-primaria);
+            color: #ffffff;
+            text-align: center;
+            padding: 40px 20px;
+            border-radius: 8px 8px 0 0;
+            margin: -20px -20px 20px -20px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.5em;
+        }
+
+        header p {
+            margin: 5px 0 0;
+            font-style: italic;
+        }
+
+        h2 {
+            color: var(--cor-secundaria);
+            border-bottom: 2px solid var(--cor-primaria);
+            padding-bottom: 5px;
+            margin-top: 40px;
+        }
+        
+        h3 {
+             color: var(--cor-acento);
+             border-bottom: 1px solid var(--cor-destaque);
+             padding-bottom: 5px;
+             margin-top: 20px;
+        }
+
+        .toc ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .toc li a {
+            text-decoration: none;
+            color: var(--cor-primaria);
+            font-weight: bold;
+            display: block;
+            padding: 8px 0;
+            transition: color 0.3s;
+        }
+
+        .toc li a:hover {
+            color: var(--cor-acento);
+        }
+
+        .resumo-secao {
+            background-color: var(--cor-destaque);
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .mapa-mental {
+            background-color: var(--cor-mapa-mental);
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+        
+        .mapa-mental strong {
+            color: var(--cor-acento);
+            font-size: 1.1em;
+        }
+        
+        .mapa-mental ul {
+            list-style: none;
+            padding-left: 20px;
+        }
+
+        .mapa-mental li {
+            position: relative;
+            margin-bottom: 10px;
+            color: var(--cor-secundaria);
+        }
+
+        .mapa-mental ul ul {
+            border-left: 2px solid var(--cor-primaria);
+            padding-left: 20px;
+        }
+
+        .questoes {
+            background-color: var(--cor-destaque);
+            padding: 20px;
+            border-radius: 5px;
+        }
+        
+        .questao {
+            margin-bottom: 20px;
+            padding: 15px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            background-color: #fff;
+            transition: transform 0.2s;
+        }
+        
+        .questao:hover {
+            transform: translateY(-3px);
+        }
+
+        .questao p {
+            font-weight: bold;
+            color: var(--cor-titulo-questao);
+            font-size: 1.1em;
+            margin-top: 0;
+        }
+
+        .opcoes label {
+            display: block;
+            margin: 5px 0;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 5px;
+            transition: background-color 0.2s;
+        }
+
+        .opcoes label:hover {
+            background-color: #e9e9e9;
+        }
+
+        .opcoes input[type="radio"] {
+            margin-right: 10px;
+        }
+
+        #gabarito-area {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #f0f0f0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .resposta-correta {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 5px;
+            border-radius: 3px;
+        }
+
+        .resposta-errada {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 5px;
+            border-radius: 3px;
+        }
+
+        button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background-color: var(--cor-primaria);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1.1em;
+            margin-top: 20px;
+            transition: background-color 0.3s, transform 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+        
+        button:hover:not(:disabled) {
+            background-color: #002244;
+            transform: translateY(-2px);
+        }
+        
+        .cert-button {
+            background-color: #28a745;
+        }
+
+        .cert-button:hover {
+            background-color: #218838;
+        }
+
+        #resultado {
+            margin-top: 20px;
+            font-size: 1.2em;
+            font-weight: bold;
+            text-align: center;
+        }
+        
+        /* Estilos para o certificado */
+        #certificado-box {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        #certificado-box label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        #certificado-box input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                padding: 10px;
+            }
+            header {
+                padding: 20px 10px;
+            }
+            header h1 {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>A Jornada da Lei</h1>
+            <p>Processo Legislativo e Hierarquia das Normas</p>
+        </header>
+
+        <section id="resumo-principal">
+            <h2 style="text-align: center; font-family: Verdana, sans-serif; font-size: 1.1em; color: #ff5722;">Responda todas as questões, consiga pontuação acima de 60% e baixe um certificado em PDF</h2>
+            <h2>Resumo: Processo Legislativo e Hierarquia das Normas</h2>
+            <nav class="toc">
+                <h3>Tópicos</h3>
+                <ul>
+                    <li><a href="#hierarquia">1. Hierarquia das Normas</a></li>
+                    <li><a href="#processo-legislativo">2. Processo Legislativo</a></li>
+                    <li><a href="#vigencia-revogacao">3. Vigência e Revogação da Lei</a></li>
+                    <li><a href="#interpretacao">4. Interpretação e Integração da Norma Jurídica</a></li>
+                    <li><a href="#eficacia-lei">5. Eficácia e Vigor da Lei</a></li>
+                </ul>
+            </nav>
+
+            <div class="resumo-secao">
+                <h3 id="hierarquia">1. Hierarquia das Normas</h3>
+                <p>O ordenamento jurídico brasileiro é estruturado em uma hierarquia, com a Constituição Federal no topo. Em seguida, vêm as leis complementares e ordinárias. Abaixo destas, estão os decretos, portarias e demais atos normativos. Essa hierarquia assegura que normas de escalão inferior não podem contrariar as superiores, garantindo a coesão do sistema jurídico.</p>
+            </div>
+
+            <div class="resumo-secao">
+                <h3 id="processo-legislativo">2. Processo Legislativo</h3>
+                <p>O processo legislativo é a jornada de uma lei, desde a sua iniciativa até a sua promulgação. As etapas incluem a **Iniciativa** (proposta de lei), a **Discussão e Votação** (análise e aprovação pelo parlamento), a **Sanção ou Veto** do Presidente da República e a **Promulgação e Publicação**, que tornam a lei oficial e de conhecimento público. É uma jornada complexa que garante a devida formalidade e debate para a criação de novas normas.</p>
+            </div>
+
+            <div class="resumo-secao">
+                <h3 id="vigencia-revogacao">3. Vigência e Revogação da Lei</h3>
+                <p>A **vigência** é o período em que a lei tem força obrigatória. Ela começa na data de sua publicação, a menos que haja um prazo específico para sua entrada em vigor, conhecido como **`vacatio legis`**. A revogação de uma lei pode ser **expressa** (quando uma nova lei declara explicitamente a revogação da anterior) ou **tácita** (quando a nova lei trata do mesmo assunto de forma incompatível com a anterior). A revogação é um ato fundamental para a atualização do ordenamento jurídico.</p>
+            </div>
+
+            <div class="resumo-secao">
+                <h3 id="interpretacao">4. Interpretação e Integração da Norma Jurídica</h3>
+                <p>A **interpretação** da lei é o ato de revelar seu sentido e alcance. Os métodos de interpretação incluem o literal (análise do texto), o sistemático (contexto com o ordenamento jurídico), e o teleológico (finalidade da lei). Quando há uma lacuna na lei (ausência de norma), o juiz deve recorrer à **integração**, utilizando a analogia, os costumes e os princípios gerais de direito para tomar sua decisão, garantindo que o sistema jurídico seja sempre completo.</p>
+            </div>
+
+            <div class="resumo-secao">
+                <h3 id="eficacia-lei">5. Eficácia e Vigor da Lei</h3>
+                <p>A **eficácia** refere-se à capacidade da norma de produzir efeitos práticos. Ela pode ser **social**, quando a norma é efetivamente aplicada na sociedade, ou **técnica**, quando a lei tem todos os elementos necessários para ser aplicada. Por outro lado, o **vigor** de uma lei está ligado à sua força obrigatória, ou seja, à impossibilidade de se subtrair ao seu império. A ausência de vigor (revogação) é diferente da ausência de eficácia (uma lei em vigor que não consegue ser aplicada).</p>
+            </div>
+        </section>
+
+        ---
+
+        <section id="mapa-mental-secao">
+            <h2>Mapa Mental</h2>
+            <div class="mapa-mental">
+                <ul>
+                    <li><strong>A Jornada da Lei</strong>
+                        <ul>
+                            <li><strong>Hierarquia das Normas</strong>
+                                <ul>
+                                    <li>Constituição Federal (Topo)</li>
+                                    <li>Leis Complementares e Ordinárias</li>
+                                    <li>Decretos e Atos Normativos</li>
+                                </ul>
+                            </li>
+                            <li><strong>Processo Legislativo</strong>
+                                <ul>
+                                    <li><strong>Etapas:</strong>
+                                        <ul>
+                                            <li>Iniciativa</li>
+                                            <li>Discussão e Votação</li>
+                                            <li>Sanção ou Veto</li>
+                                            <li>Promulgação e Publicação</li>
+                                        </ul>
+                                    </li>
+                                </ul>
+                            </li>
+                            <li><strong>Vigência e Revogação</strong>
+                                <ul>
+                                    <li>**Vigência:** Período de obrigatoriedade.</li>
+                                    <li>**Vacatio Legis:** Período entre publicação e vigência.</li>
+                                    <li>**Revogação:**
+                                        <ul>
+                                            <li>Expressa</li>
+                                            <li>Tácita</li>
+                                        </ul>
+                                    </li>
+                                </ul>
+                            </li>
+                            <li><strong>Interpretação e Integração</strong>
+                                <ul>
+                                    <li>**Interpretação:** Desvendar o sentido da norma.</li>
+                                    <li>**Integração:** Preencher lacunas da lei.</li>
+                                    <li>**Métodos:**
+                                        <ul>
+                                            <li>Analogia</li>
+                                            <li>Costumes</li>
+                                            <li>Princípios Gerais do Direito</li>
+                                        </ul>
+                                    </li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        ---
+
+        <section id="questoes-secao">
+            <h2>30 Questões de Múltipla Escolha</h2>
+            <form id="formulario-questoes" class="questoes">
+                <div class="questao" id="q1">
+                    <p>1. Qual é a principal característica da hierarquia das normas no ordenamento jurídico brasileiro?</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q1" value="a"> Todas as leis têm o mesmo peso e importância.</label>
+                        <label><input type="radio" name="q1" value="b"> A Constituição Federal está no topo, e as normas inferiores não podem contrariá-la.</label>
+                        <label><input type="radio" name="q1" value="c"> A hierarquia é definida pela data de publicação das normas.</label>
+                        <label><input type="radio" name="q1" value="d"> A hierarquia só se aplica a leis federais.</label>
+                    </div>
+                </div>
+
+                <div class="questao" id="q2">
+                    <p>2. A primeira etapa do processo legislativo, onde a proposta de lei é apresentada, é chamada de:</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q2" value="a"> Sanção.</label>
+                        <label><input type="radio" name="q2" value="b"> Votação.</label>
+                        <label><input type="radio" name="q2" value="c"> Iniciativa.</label>
+                        <label><input type="radio" name="q2" value="d"> Promulgação.</label>
+                    </div>
+                </div>
+                
+                <div class="questao" id="q3">
+                    <p>3. O que acontece na etapa de "Discussão e Votação"?</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q3" value="a"> A lei é assinada pelo Presidente.</label>
+                        <label><input type="radio" name="q3" value="b"> A lei é publicada no Diário Oficial.</label>
+                        <label><input type="radio" name="q3" value="c"> O parlamento analisa e aprova a proposta de lei.</label>
+                        <label><input type="radio" name="q3" value="d"> A lei é revogada.</label>
+                    </div>
+                </div>
+                
+                <div class="questao" id="q4">
+                    <p>4. O período entre a publicação de uma lei e a sua entrada em vigor é conhecido como:</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q4" value="a"> Eficácia.</label>
+                        <label><input type="radio" name="q4" value="b"> Vigência.</label>
+                        <label><input type="radio" name="q4" value="c"> Vacatio legis.</label>
+                        <label><input type="radio" name="q4" value="d"> Promulgação.</label>
+                    </div>
+                </div>
+                
+                <div class="questao" id="q5">
+                    <p>5. Quando uma lei posterior trata de um assunto de forma incompatível com uma anterior, ocorre a revogação:</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q5" value="a"> Expressa.</label>
+                        <label><input type="radio" name="q5" value="b"> Formal.</label>
+                        <label><input type="radio" name="q5" value="c"> Tácita.</label>
+                        <label><input type="radio" name="q5" value="d"> Derrogatória.</label>
+                    </div>
+                </div>
+                
+                <div class="questao" id="q6">
+                    <p>6. O que significa uma lei ter "vigor"?</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q6" value="a"> Que ela é capaz de produzir efeitos sociais.</label>
+                        <label><input type="radio" name="q6" value="b"> Que ela foi publicada recentemente.</label>
+                        <label><input type="radio" name="q6" value="c"> Que é impossível aos sujeitos se subtraírem ao seu império, sendo obrigatória.</label>
+                        <label><input type="radio" name="q6" value="d"> Que ela pode ser interpretada de várias maneiras.</label>
+                    </div>
+                </div>
+
+                <div class="questao" id="q7">
+                    <p>7. A capacidade de uma norma para produzir efeitos práticos é chamada de:</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q7" value="a"> Vigência.</label>
+                        <label><input type="radio" name="q7" value="b"> Vigor.</label>
+                        <label><input type="radio" name="q7" value="c"> Validade.</label>
+                        <label><input type="radio" name="q7" value="d"> Eficácia.</label>
+                    </div>
+                </div>
+                
+                <div class="questao" id="q8">
+                    <p>8. Para preencher uma lacuna da lei, o juiz pode utilizar a analogia, os costumes e os princípios gerais de direito. Este processo é conhecido como:</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q8" value="a"> Interpretação.</label>
+                        <label><input type="radio" name="q8" value="b"> Revogação.</label>
+                        <label><input type="radio" name="q8" value="c"> Integração.</label>
+                        <label><input type="radio" name="q8" value="d"> Legislação.</label>
+                    </div>
+                </div>
+
+                <div class="questao" id="q9">
+                    <p>9. A interpretação de uma lei que se baseia na sua finalidade e propósito é chamada de:</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q9" value="a"> Literal.</label>
+                        <label><input type="radio" name="q9" value="b"> Teleológica.</label>
+                        <label><input type="radio" name="q9" value="c"> Sistemática.</label>
+                        <label><input type="radio" name="q9" value="d"> Histórica.</label>
+                    </div>
+                </div>
+                
+                <div class="questao" id="q10">
+                    <p>10. Qual é a principal característica da hierarquia das normas de acordo com a teoria de Kelsen?</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q10" value="a"> As leis são criadas e revogadas de forma aleatória.</label>
+                        <label><input type="radio" name="q10" value="b"> A norma superior confere validade à norma inferior.</label>
+                        <label><input type="radio" name="q10" value="c"> A hierarquia não existe, todas as normas têm o mesmo peso.</label>
+                        <label><input type="radio" name="q10" value="d"> A hierarquia depende da opinião do juiz.</label>
+                    </div>
+                </div>
+
+                <div class="questao" id="q11">
+                    <p>11. O que acontece com a norma jurídica que não é compatível com a norma de escalão superior?</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q11" value="a"> Ela se torna uma lei especial.</label>
+                        <label><input type="radio" name="q11" value="b"> Ela é considerada inválida ou inconstitucional.</label>
+                        <label><input type="radio" name="q11" value="c"> Ela continua em vigor, mas com menor força.</label>
+                        <label><input type="radio" name="q11" value="d"> Ela revoga a norma superior.</label>
+                    </div>
+                </div>
+                
+                <div class="questao" id="q12">
+                    <p>12. A publicação de uma lei no Diário Oficial é a etapa que a torna:</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q12" value="a"> Válida e eficaz.</label>
+                        <label><input type="radio" name="q12" value="b"> Objeto de sanção.</label>
+                        <label><input type="radio" name="q12" value="c"> De conhecimento público e obrigatória.</label>
+                        <label><input type="radio" name="q12" value="d"> De iniciativa popular.</label>
+                    </div>
+                </div>
+
+                <div class="questao" id="q13">
+                    <p>13. O que é uma "Medida Provisória"?</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q13" value="a"> Uma lei que não precisa de votação no Congresso.</label>
+                        <label><input type="radio" name="q13" value="b"> Uma lei criada pelo Poder Judiciário.</label>
+                        <label><input type="radio" name="q13" value="c"> Um decreto do Presidente da República.</label>
+                        <label><input type="radio" name="q13" value="d"> Uma espécie normativa com força de lei, criada em casos de relevância e urgência.</label>
+                    </div>
+                </div>
+
+                <div class="questao" id="q14">
+                    <p>14. O que acontece se o Presidente da República veta um projeto de lei?</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q14" value="a"> O projeto é arquivado definitivamente.</label>
+                        <label><input type="radio" name="q14" value="b"> O projeto volta ao Congresso Nacional para análise do veto.</label>
+                        <label><input type="radio" name="q14" value="c"> O projeto se torna uma emenda constitucional.</label>
+                        <label><input type="radio" name="q14" value="d"> O projeto se torna lei imediatamente.</label>
+                    </div>
+                </div>
+                
+                <div class="questao" id="q15">
+                    <p>15. A **revogação expressa** ocorre quando a lei revogadora:</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q15" value="a"> É incompatível com a lei anterior.</label>
+                        <label><input type="radio" name="q15" value="b"> Declara explicitamente a revogação da lei anterior.</label>
+                        <label><input type="radio" name="q15" value="c"> Trata do mesmo assunto de forma diferente.</label>
+                        <label><input type="radio" name="q15" value="d"> É uma lei de caráter especial.</label>
+                    </div>
+                </div>
+                
+                <div class="questao" id="q16">
+                    <p>16. O que é a **integração** da norma jurídica?</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q16" value="a"> O processo de revogar leis antigas.</label>
+                        <label><input type="radio" name="q16" value="b"> O ato de interpretar a norma para encontrar seu sentido.</label>
+                        <label><input type="radio" name="q16" value="c"> O processo de preencher as lacunas do sistema jurídico quando não há lei.</label>
+                        <label><input type="radio" name="q16" value="d"> A publicação da lei no Diário Oficial.</label>
+                    </div>
+                </div>
+                
+                <div class="questao" id="q17">
+                    <p>17. Uma lei que ainda não entrou em vigor, mas já foi publicada, está em:</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q17" value="a"> Pleno vigor.</label>
+                        <label><input type="radio" name="q17" value="b"> Vacatio legis.</label>
+                        <label><input type="radio" name="q17" value="c"> Revogação tácita.</label>
+                        <label><input type="radio" name="q17" value="d"> Sanção.</label>
+                    </div>
+                </div>
+                
+                <div class="questao" id="q18">
+                    <p>18. A teoria de Kelsen sobre a pirâmide normativa demonstra que:</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q18" value="a"> Leis ordinárias são superiores à Constituição.</label>
+                        <label><input type="radio" name="q18" value="b"> Normas de escalão inferior devem se adequar às de escalão superior.</label>
+                        <label><input type="radio" name="q18" value="c"> A hierarquia das normas é irrelevante.</label>
+                        <label><input type="radio" name="q18" value="d"> O juiz pode criar uma nova hierarquia para cada caso.</label>
+                    </div>
+                </div>
+
+                <div class="questao" id="q19">
+                    <p>19. O que acontece com um projeto de lei que é vetado e o veto é mantido pelo Congresso Nacional?</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q19" value="a"> A lei é promulgada.</label>
+                        <label><input type="radio" name="q19" value="b"> O projeto é arquivado e não se torna lei.</label>
+                        <label><input type="radio" name="q19" value="c"> O Presidente tem que sancionar novamente.</label>
+                        <label><input type="radio" name="q19" value="d"> O projeto vai para o Senado Federal.</label>
+                    </div>
+                </div>
+                
+                <div class="questao" id="q20">
+                    <p>20. Qual o principal objetivo da "Iniciativa" no processo legislativo?</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q20" value="a"> Dar início à jornada da lei, com a apresentação de uma proposta.</label>
+                        <label><input type="radio" name="q20" value="b"> Revogar uma lei existente.</label>
+                        <label><input type="radio" name="q20" value="c"> Garantir que a lei seja vetada.</label>
+                        <label><input type="radio" name="q20" value="d"> Fazer com que a lei entre em vigor imediatamente.</label>
+                    </div>
+                </div>
+                
+                <div class="questao" id="q21">
+                    <p>21. Qual dos seguintes métodos não é uma forma de **interpretação** da norma?</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q21" value="a"> Literal.</label>
+                        <label><input type="radio" name="q21" value="b"> Sistemática.</label>
+                        <label><input type="radio" name="q21" value="c"> Analógica.</label>
+                        <label><input type="radio" name="q21" value="d"> Teleológica.</label>
+                    </div>
+                </div>
+
+                <div class="questao" id="q22">
+                    <p>22. Uma lei que foi publicada mas não consegue ser aplicada na prática, por falta de condições sociais, é considerada:</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q22" value="a"> Inválida.</label>
+                        <label><input type="radio" name="q22" value="b"> Revogada.</label>
+                        <label><input type="radio" name="q22" value="c"> Sem eficácia social.</label>
+                        <label><input type="radio" name="q22" value="d"> Sem vigor.</label>
+                    </div>
+                </div>
+
+                <div class="questao" id="q23">
+                    <p>23. O que acontece com a norma anterior se uma lei posterior revoga-a expressamente?</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q23" value="a"> Ela continua válida e em vigor.</label>
+                        <label><input type="radio" name="q23" value="b"> Ela perde sua validade e vigor.</label>
+                        <label><input type="radio" name="q23" value="c"> Ela se torna uma lei de exceção.</label>
+                        <label><input type="radio" name="q23" value="d"> Ela é incorporada à nova lei.</label>
+                    </div>
+                </div>
+
+                <div class="questao" id="q24">
+                    <p>24. Qual é a norma de maior hierarquia no ordenamento jurídico brasileiro?</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q24" value="a"> Leis Ordinárias.</label>
+                        <label><input type="radio" name="q24" value="b"> Leis Complementares.</label>
+                        <label><input type="radio" name="q24" value="c"> Decretos.</label>
+                        <label><input type="radio" name="q24" value="d"> Constituição Federal.</label>
+                    </div>
+                </div>
+
+                <div class="questao" id="q25">
+                    <p>25. Qual das opções a seguir é uma forma de **iniciativa** de lei?</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q25" value="a"> O Presidente da República.</label>
+                        <label><input type="radio" name="q25" value="b"> Apenas o Senado Federal.</label>
+                        <label><input type="radio" name="q25" value="c"> Apenas o Congresso Nacional.</label>
+                        <label><input type="radio" name="q25" value="d"> O Poder Judiciário, em todos os casos.</label>
+                    </div>
+                </div>
+
+                <div class="questao" id="q26">
+                    <p>26. A **sanção** de uma lei é o ato do Presidente da República que:</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q26" value="a"> Rejeita o projeto.</label>
+                        <label><input type="radio" name="q26" value="b"> Aprova o projeto, tornando-o lei.</label>
+                        <label><input type="radio" name="q26" value="c"> Publica o projeto no Diário Oficial.</label>
+                        <label><input type="radio" name="q26" value="d"> Faz com que o projeto volte ao Congresso.</label>
+                    </div>
+                </div>
+                
+                <div class="questao" id="q27">
+                    <p>27. O que a revogação tácita de uma lei pressupõe?</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q27" value="a"> Uma declaração explícita na nova lei.</label>
+                        <label><input type="radio" name="q27" value="b"> Que a nova lei regulou inteiramente a matéria da anterior.</label>
+                        <label><input type="radio" name="q27" value="c"> Que a revogação seja aprovada pelo Poder Judiciário.</label>
+                        <label><input type="radio" name="q27" value="d"> Que a lei anterior tenha mais de 10 anos de idade.</label>
+                    </div>
+                </div>
+
+                <div class="questao" id="q28">
+                    <p>28. Se um juiz tem que decidir sobre um caso para o qual não existe lei, a forma correta de ele proceder é por:</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q28" value="a"> Interpretação literal.</label>
+                        <label><input type="radio" name="q28" value="b"> Votação com outros juízes.</label>
+                        <label><input type="radio" name="q28" value="c"> Integração.</label>
+                        <label><input type="radio" name="q28" value="d"> Revogação.</label>
+                    </div>
+                </div>
+                
+                <div class="questao" id="q29">
+                    <p>29. Qual a diferença fundamental entre "vigência" e "vigor" de uma lei?</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q29" value="a"> Vigência é a existência no tempo, enquanto vigor é a força de imposição.</label>
+                        <label><input type="radio" name="q29" value="b"> Vigor é a existência no tempo, enquanto vigência é a força de imposição.</label>
+                        <label><input type="radio" name="q29" value="c"> As duas palavras são sinônimas.</label>
+                        <label><input type="radio" name="q29" value="d"> Vigor se aplica a leis federais e vigência a estaduais.</label>
+                    </div>
+                </div>
+
+                <div class="questao" id="q30">
+                    <p>30. A etapa de **promulgação** tem como principal objetivo:</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q30" value="a"> Dar início à discussão e votação da lei.</label>
+                        <label><input type="radio" name="q30" value="b"> Tornar a lei uma norma formalmente válida e atestada.</label>
+                        <label><input type="radio" name="q30" value="c"> Revogar leis antigas incompatíveis.</label>
+                        <label><input type="radio" name="q30" value="d"> Vetar a lei.</label>
+                    </div>
+                </div>
+
+                <button type="button" id="btn-verificar" onclick="calcularResultado()" disabled>Verificar Respostas</button>
+
+                <div id="resultado"></div>
+                
+                <div id="certificado-box">
+                    <label for="nome-usuario">Seu Nome Completo:</label>
+                    <input type="text" id="nome-usuario" placeholder="Digite seu nome para o certificado">
+                    <button type="button" class="cert-button" onclick="gerarCertificado()">Baixar Certificado</button>
+                </div>
+
+                <div id="gabarito-area">
+                    <h3>Gabarito</h3>
+                    <div id="gabarito-lista"></div>
+                </div>
+            </form>
+        </section>
+    </div>
+
+    <script>
+        const gabarito = {
+            q1: "b", q2: "c", q3: "c", q4: "c", q5: "c", q6: "c", q7: "d", q8: "c", q9: "b", q10: "b",
+            q11: "b", q12: "c", q13: "d", q14: "b", q15: "b", q16: "c", q17: "b", q18: "b", q19: "b", q20: "a",
+            q21: "c", q22: "c", q23: "b", q24: "d", q25: "a", q26: "b", q27: "b", q28: "c", q29: "a", q30: "b"
+        };
+        
+        const respostasExtensas = {
+            q1: "A Constituição Federal está no topo, e as normas inferiores não podem contrariá-la.",
+            q2: "Iniciativa.",
+            q3: "O parlamento analisa e aprova a proposta de lei.",
+            q4: "Vacatio legis.",
+            q5: "Tácita.",
+            q6: "Que é impossível aos sujeitos se subtraírem ao seu império, sendo obrigatória.",
+            q7: "Eficácia.",
+            q8: "Integração.",
+            q9: "Teleológica.",
+            q10: "A norma superior confere validade à norma inferior.",
+            q11: "Ela é considerada inválida ou inconstitucional.",
+            q12: "De conhecimento público e obrigatória.",
+            q13: "Uma espécie normativa com força de lei, criada em casos de relevância e urgência.",
+            q14: "O projeto volta ao Congresso Nacional para análise do veto.",
+            q15: "Declara explicitamente a revogação da lei anterior.",
+            q16: "O processo de preencher as lacunas do sistema jurídico quando não há lei.",
+            q17: "Vacatio legis.",
+            q18: "Normas de escalão inferior devem se adequar às de escalão superior.",
+            q19: "O projeto é arquivado e não se torna lei.",
+            q20: "Dar início à jornada da lei, com a apresentação de uma proposta.",
+            q21: "Analógica.",
+            q22: "Sem eficácia social.",
+            q23: "Ela perde sua validade e vigor.",
+            q24: "Constituição Federal.",
+            q25: "O Presidente da República.",
+            q26: "Aprova o projeto, tornando-o lei.",
+            q27: "Que a nova lei regulou inteiramente a matéria da anterior.",
+            q28: "Integração.",
+            q29: "Vigência é a existência no tempo, enquanto vigor é a força de imposição.",
+            q30: "Tornar a lei uma norma formalmente válida e atestada."
+        };
+
+        const totalQuestoes = Object.keys(gabarito).length;
+        const btnVerificar = document.getElementById("btn-verificar");
+        const formulario = document.getElementById("formulario-questoes");
+
+        function verificarPreenchimento() {
+            let todasRespondidas = true;
+            for (let i = 1; i <= totalQuestoes; i++) {
+                const nomeQuestao = "q" + i;
+                const respostaSelecionada = document.querySelector(`input[name="${nomeQuestao}"]:checked`);
+                if (!respostaSelecionada) {
+                    todasRespondidas = false;
+                    break;
+                }
+            }
+            btnVerificar.disabled = !todasRespondidas;
+        }
+
+        formulario.addEventListener('change', verificarPreenchimento);
+        document.addEventListener('DOMContentLoaded', verificarPreenchimento);
+        
+        async function calcularResultado() {
+            let todasRespondidas = true;
+            for (let i = 1; i <= totalQuestoes; i++) {
+                const nomeQuestao = "q" + i;
+                const respostaSelecionada = document.querySelector(`input[name="${nomeQuestao}"]:checked`);
+                if (!respostaSelecionada) {
+                    todasRespondidas = false;
+                    break;
+                }
+            }
+            if (!todasRespondidas) {
+                alert("Por favor, responda a todas as questões antes de verificar o resultado.");
+                return;
+            }
+
+            let acertos = 0;
+            const questoes = formulario.querySelectorAll(".questao");
+            const gabaritoLista = document.getElementById("gabarito-lista");
+            gabaritoLista.innerHTML = '';
+            
+            questoes.forEach((questao, index) => {
+                const nomeQuestao = "q" + (index + 1);
+                const respostaCorreta = gabarito[nomeQuestao];
+                const respostaSelecionada = document.querySelector(`input[name="${nomeQuestao}"]:checked`);
+                
+                const opcoes = questao.querySelectorAll('.opcoes label');
+                opcoes.forEach(opcao => {
+                    opcao.style.backgroundColor = '';
+                    opcao.style.color = 'var(--cor-texto)';
+                    opcao.style.fontWeight = 'normal';
+                });
+
+                if (respostaSelecionada) {
+                    if (respostaSelecionada.value === respostaCorreta) {
+                        acertos++;
+                        respostaSelecionada.parentElement.style.backgroundColor = '#d4edda';
+                        respostaSelecionada.parentElement.style.color = '#155724';
+                        respostaSelecionada.parentElement.style.fontWeight = 'bold';
+                    } else {
+                        respostaSelecionada.parentElement.style.backgroundColor = '#f8d7da';
+                        respostaSelecionada.parentElement.style.color = '#721c24';
+                        respostaSelecionada.parentElement.style.fontWeight = 'bold';
+                        
+                        const labelCorreta = document.querySelector(`label input[name="${nomeQuestao}"][value="${respostaCorreta}"]`).parentElement;
+                        labelCorreta.style.backgroundColor = '#d4edda';
+                        labelCorreta.style.color = '#155724';
+                        labelCorreta.style.fontWeight = 'bold';
+                    }
+                }
+                
+                gabaritoLista.innerHTML += `<p><strong>${index + 1}.</strong> Resposta correta: <strong>${respostaCorreta.toUpperCase()}</strong> - ${respostasExtensas[nomeQuestao]}</p>`;
+            });
+
+            const percentualAcertos = (acertos / totalQuestoes) * 100;
+            const resultadoDiv = document.getElementById("resultado");
+            resultadoDiv.innerHTML = `
+                <p>Você acertou <strong>${acertos}</strong> de <strong>${totalQuestoes}</strong> questões.</p>
+                <p>Seu percentual de acertos é de <strong>${percentualAcertos.toFixed(2)}%</strong>.</p>
+            `;
+            document.getElementById("gabarito-area").style.display = "block";
+            
+            if (percentualAcertos >= 60) {
+                document.getElementById("certificado-box").style.display = "block";
+            } else {
+                document.getElementById("certificado-box").style.display = "none";
+            }
+        }
+        
+        async function gerarCertificado() {
+            const nomeUsuario = document.getElementById('nome-usuario').value;
+            if (!nomeUsuario) {
+                alert("Por favor, digite seu nome completo para gerar o certificado.");
+                return;
+            }
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({
+                orientation: 'landscape',
+                unit: 'mm',
+                format: 'a4'
+            });
+
+            // Adicionando um fundo com cor e borda
+            doc.setFillColor(244, 244, 249);
+            doc.rect(0, 0, 297, 210, 'F');
+            doc.setDrawColor(0, 51, 102); // Cor primária
+            doc.setLineWidth(2);
+            doc.rect(5, 5, 287, 200, 'S');
+
+            // Título do Certificado
+            doc.setFont('times', 'bold');
+            doc.setFontSize(28);
+            doc.setTextColor(0, 51, 102); // Cor primária
+            doc.text('CERTIFICADO', 148.5, 30, { align: 'center' });
+            
+            // Corpo do Certificado
+            doc.setFont('times', 'normal');
+            doc.setFontSize(14);
+            doc.setTextColor(51, 51, 51);
+            doc.text('Certificamos que', 148.5, 50, { align: 'center' });
+            
+            doc.setFont('times', 'bold');
+            doc.setFontSize(22);
+            doc.text(nomeUsuario.toUpperCase(), 148.5, 65, { align: 'center' });
+            
+            doc.setFont('times', 'normal');
+            doc.setFontSize(14);
+            const dataAtual = new Date().toLocaleDateString('pt-BR', { year: 'numeric', month: 'long', day: 'numeric' });
+            doc.text(`concluiu com êxito o teste de conhecimento sobre`, 148.5, 80, { align: 'center' });
+            
+            doc.setFont('times', 'bolditalic');
+            doc.setFontSize(18);
+            doc.text(`"A Jornada da Lei: Processo Legislativo e Hierarquia das Normas"`, 148.5, 90, { align: 'center' });
+            
+            doc.setFont('times', 'normal');
+            doc.setFontSize(14);
+            doc.text(`com aprovação de 5 horas complementares.`, 148.5, 110, { align: 'center' });
+            
+            // Assinaturas e Data
+            doc.setFont('times', 'normal');
+            doc.setFontSize(12);
+            doc.text(`________________________________`, 50, 160);
+            doc.text(`Assinatura do Responsável`, 50, 165);
+            doc.text(`Maceió, ${dataAtual}`, 148.5, 180, { align: 'center' });
+
+            // Salvar o PDF
+            doc.save(`certificado_${nomeUsuario.toLowerCase().replace(/ /g, '_')}.pdf`);
+        }
+    </script>
+</body>
+</html>
